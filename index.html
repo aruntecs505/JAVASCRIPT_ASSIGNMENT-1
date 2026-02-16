@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Northview College Events</title>
+
+<style>
+/* ---------- GENERAL ---------- */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #f4f6f9;
+}
+
+.container {
+    width: 90%;
+    margin: auto;
+}
+
+/* ---------- HEADER ---------- */
+header {
+    background: #002147;
+    color: white;
+    padding: 15px 0;
+}
+
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+}
+
+.logo img {
+    width: 50px;
+    margin-right: 10px;
+}
+
+nav a {
+    color: white;
+    margin-left: 20px;
+    text-decoration: none;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+/* Search & Filters */
+.filters {
+    margin-top: 15px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.filters input, .filters select {
+    padding: 8px;
+    border-radius: 5px;
+    border: none;
+}
+
+/* ---------- EVENTS ---------- */
+#events {
+    margin: 30px 0;
+}
+
+.event-card {
+    background: white;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.event-card h3 {
+    margin: 0;
+    color: #002147;
+}
+
+.event-card button {
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: #002147;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.event-card button:hover {
+    background: #004aad;
+}
+
+/* ---------- PAGINATION ---------- */
+.pagination {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.pagination button {
+    padding: 8px 12px;
+    margin: 5px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.pagination button.active {
+    background: #002147;
+    color: white;
+}
+
+/* ---------- FOOTER ---------- */
+footer {
+    background: #002147;
+    color: white;
+    padding: 20px 0;
+    text-align: center;
+}
+
+footer a {
+    color: white;
+    margin: 0 10px;
+    text-decoration: none;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}
+
+/* Responsive */
+@media(max-width:768px){
+    .header-top {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= HEADER ================= -->
+<header>
+<div class="container">
+
+<div class="header-top">
+    <div class="logo">
+        <img src="https://via.placeholder.com/50" alt="Logo">
+        <h2>Northview College</h2>
+    </div>
+
+    <nav>
+        <a href="#">Home</a>
+        <a href="#">Events</a>
+        <a href="#">Admissions</a>
+        <a href="#">Contact</a>
+    </nav>
+</div>
+
+<div class="filters">
+    <input type="text" id="searchInput" placeholder="Search by title or date...">
+
+    <select id="categoryFilter">
+        <option value="all">All Categories</option>
+        <option value="Sports">Sports</option>
+        <option value="Workshop">Workshop</option>
+        <option value="Guest Lecture">Guest Lecture</option>
+    </select>
+
+    <select id="dateFilter">
+        <option value="all">All Dates</option>
+        <option value="today">Today</option>
+        <option value="week">This Week</option>
+        <option value="custom">Custom Range</option>
+    </select>
+
+    <input type="date" id="startDate" style="display:none;">
+    <input type="date" id="endDate" style="display:none;">
+</div>
+
+</div>
+</header>
+
+<!-- ================= EVENTS SECTION ================= -->
+<div class="container">
+    <section id="events"></section>
+    <div class="pagination" id="pagination"></div>
+</div>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+<p>
+    <a href="#">LinkedIn</a> |
+    <a href="#">Facebook</a> |
+    <a href="#">Twitter</a>
+</p>
+<p>📞 +91 9876543210 | ✉ info@northviewcollege.edu</p>
+</footer>
+
+<script>
+
+/* ================= EVENT DATA ================= */
+const events = [
+    {title:"Annual Sports Meet", date:"2026-02-20", category:"Sports", description:"Inter-department sports competition.", location:"Main Ground"},
+    {title:"AI Workshop", date:"2026-02-18", category:"Workshop", description:"Hands-on AI workshop.", location:"Lab 3"},
+    {title:"Cybersecurity Seminar", date:"2026-02-22", category:"Guest Lecture", description:"Talk by industry expert.", location:"Auditorium"},
+    {title:"Football Tournament", date:"2026-02-25", category:"Sports", description:"College football league.", location:"Stadium"},
+    {title:"Web Development Bootcamp", date:"2026-02-27", category:"Workshop", description:"Frontend & Backend training.", location:"Lab 1"},
+    {title:"Entrepreneurship Talk", date:"2026-03-01", category:"Guest Lecture", description:"Startup founder session.", location:"Seminar Hall"},
+    {title:"Basketball Championship", date:"2026-03-05", category:"Sports", description:"Inter-college match.", location:"Court"},
+    {title:"Cloud Computing Workshop", date:"2026-03-10", category:"Workshop", description:"Cloud fundamentals.", location:"Lab 2"}
+];
+
+let currentPage = 1;
+const eventsPerPage = 5;
+
+/* ================= DISPLAY EVENTS ================= */
+function displayEvents(filteredEvents) {
+    const eventContainer = document.getElementById("events");
+    eventContainer.innerHTML = "";
+
+    const start = (currentPage - 1) * eventsPerPage;
+    const paginatedItems = filteredEvents.slice(start, start + eventsPerPage);
+
+    paginatedItems.forEach(event => {
+        eventContainer.innerHTML += `
+            <div class="event-card">
+                <h3>${event.title}</h3>
+                <p><strong>Date:</strong> ${event.date}</p>
+                <p>${event.description}</p>
+                <button onclick="alert('Location: ${event.location}')">View Details</button>
+            </div>
+        `;
+    });
+
+    setupPagination(filteredEvents);
+}
+
+/* ================= FILTER EVENTS ================= */
+function filterEvents() {
+    let searchValue = document.getElementById("searchInput").value.toLowerCase();
+    let categoryValue = document.getElementById("categoryFilter").value;
+    let dateValue = document.getElementById("dateFilter").value;
+    let startDate = document.getElementById("startDate").value;
+    let endDate = document.getElementById("endDate").value;
+
+    let filtered = events.filter(event => {
+
+        let matchesSearch =
+            event.title.toLowerCase().includes(searchValue) ||
+            event.date.includes(searchValue);
+
+        let matchesCategory =
+            categoryValue === "all" || event.category === categoryValue;
+
+        let matchesDate = true;
+        let eventDate = new Date(event.date);
+        let today = new Date();
+
+        if(dateValue === "today") {
+            matchesDate = eventDate.toDateString() === today.toDateString();
+        }
+        else if(dateValue === "week") {
+            let weekFromNow = new Date();
+            weekFromNow.setDate(today.getDate() + 7);
+            matchesDate = eventDate >= today && eventDate <= weekFromNow;
+        }
+        else if(dateValue === "custom" && startDate && endDate) {
+            matchesDate = eventDate >= new Date(startDate) &&
+                          eventDate <= new Date(endDate);
+        }
+
+        return matchesSearch && matchesCategory && matchesDate;
+    });
+
+    currentPage = 1;
+    displayEvents(filtered);
+}
+
+/* ================= PAGINATION ================= */
+function setupPagination(filteredEvents) {
+    const pagination = document.getElementById("pagination");
+    pagination.innerHTML = "";
+
+    const pageCount = Math.ceil(filteredEvents.length / eventsPerPage);
+
+    for(let i=1; i<=pageCount; i++) {
+        let btn = document.createElement("button");
+        btn.innerText = i;
+        if(i === currentPage) btn.classList.add("active");
+
+        btn.addEventListener("click", () => {
+            currentPage = i;
+            displayEvents(filteredEvents);
+        });
+
+        pagination.appendChild(btn);
+    }
+}
+
+/* ================= DATE FILTER TOGGLE ================= */
+document.getElementById("dateFilter").addEventListener("change", function(){
+    if(this.value === "custom") {
+        document.getElementById("startDate").style.display = "inline";
+        document.getElementById("endDate").style.display = "inline";
+    } else {
+        document.getElementById("startDate").style.display = "none";
+        document.getElementById("endDate").style.display = "none";
+    }
+    filterEvents();
+});
+
+/* ================= EVENT LISTENERS ================= */
+document.getElementById("searchInput").addEventListener("input", filterEvents);
+document.getElementById("categoryFilter").addEventListener("change", filterEvents);
+document.getElementById("startDate").addEventListener("change", filterEvents);
+document.getElementById("endDate").addEventListener("change", filterEvents);
+
+/* Initial Load */
+displayEvents(events);
+
+</script>
+
+</body>
+</html>
